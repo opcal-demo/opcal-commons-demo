@@ -1,6 +1,5 @@
 package xyz.opcal.demo.service;
 
-import java.math.BigInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -23,11 +22,11 @@ public class UserService {
 	/**
 	 * mock another group consumer
 	 * 
-	 * @param message
+	 * @param message record from the {@code kf_new_user_age_count} topic, keyed by age group with the user count as value
 	 */
-	@KafkaListener(topics = "kf_new_user_age_count", groupId = "${spring.application.name}")
-	public void ageCount(ConsumerRecord<byte[], byte[]> message) {
-		consumerLogger.info("**** [{}]={}", new String(message.key()), new BigInteger(message.value()));
+	@KafkaListener(topics = "kf_new_user_age_count", groupId = "${spring.application.name}", containerFactory = "ageCountKafkaListenerContainerFactory")
+	public void ageCount(ConsumerRecord<String, Long> message) {
+		consumerLogger.info("**** [{}]={}", message.key(), message.value());
 		messageCounter.incrementAndGet();
 	}
 }
